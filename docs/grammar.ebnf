@@ -1,0 +1,88 @@
+(* B-Minor Phase 1 Grammar — EBNF
+   Parsing strategy: LL recursive-descent.
+   Left recursion removed via repetition / precedence climbing.
+*)
+
+program        = { declaration } EOF ;
+
+declaration    = IDENT ":" ( function_decl | var_decl ) ;
+
+function_decl  = "function" atomic_type "(" [ param_list ] ")"
+                 ( "=" block | ";" ) ;
+
+var_decl       = type [ "=" initializer ] ";" ;
+
+param_list     = param { "," param } ;
+param          = IDENT ":" type ;
+
+type           = "array" "[" [ expression ] "]" type
+               | atomic_type ;
+
+atomic_type    = "integer" | "boolean" | "char" | "string"
+               | "void" | "auto" ;
+
+initializer    = array_literal | expression ;
+
+array_literal  = "{" expression { "," expression } "}" ;
+
+(* Statements *)
+
+statement      = block
+               | if_stmt
+               | for_stmt
+               | while_stmt
+               | return_stmt
+               | print_stmt
+               | declaration_as_stmt
+               | expr_stmt ;
+
+block          = "{" { statement } "}" ;
+
+if_stmt        = "if" "(" expression ")" statement
+                 [ "else" statement ] ;
+
+for_stmt       = "for" "(" [ expression ] ";" [ expression ] ";"
+                 [ expression ] ")" statement ;
+
+while_stmt     = "while" "(" expression ")" statement ;
+
+return_stmt    = "return" [ expression ] ";" ;
+
+print_stmt     = "print" [ expression { "," expression } ] ";" ;
+
+declaration_as_stmt = declaration ;
+
+expr_stmt      = expression ";" ;
+
+(* Expressions — precedence low → high, left-recursion removed *)
+
+expression     = assignment ;
+
+assignment     = ternary [ "=" assignment ] ;          (* right-assoc *)
+
+ternary        = logic_or [ "?" expression ":" ternary ] ;
+
+logic_or       = logic_and { "||" logic_and } ;
+logic_and      = equality { "&&" equality } ;
+equality       = comparison { ("==" | "!=") comparison } ;
+comparison     = term { ("<" | "<=" | ">" | ">=") term } ;
+term           = factor { ("+" | "-") factor } ;
+factor          = power { ("*" | "/" | "%") power } ;
+power          = unary [ "^" power ] ;                  (* right-assoc *)
+unary          = ( "!" | "-" ) unary | postfix ;
+postfix        = primary
+                 { "(" [ arg_list ] ")"
+                 | "[" expression "]"
+                 | "++"
+                 | "--" } ;
+
+primary        = INTEGER
+               | "true" | "false"
+               | CHAR | STRING
+               | IDENT
+               | "(" expression ")"
+               | array_literal ;
+
+arg_list       = expression { "," expression } ;
+
+(* Terminals are produced by the lexer; see docs/tokens.md *)

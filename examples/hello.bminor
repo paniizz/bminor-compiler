@@ -1,0 +1,7 @@
+// Simple hello-world style program
+puts: function void ( s: string );
+
+main: function integer () = {
+    puts("hello b-minor\n");
+    return 0;
+}

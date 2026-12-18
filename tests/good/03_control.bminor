@@ -1,0 +1,11 @@
+main: function integer () = {
+    i: integer;
+    for (i = 0; i < 3; i++) {
+        if (i == 0) {
+            print "zero\n";
+        } else {
+            print i, "\n";
+        }
+    }
+    return 0;
+}

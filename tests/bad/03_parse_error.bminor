@@ -1,0 +1,4 @@
+main: function integer () = {
+    if (1) return;
+    return 0
+}

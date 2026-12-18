@@ -1,0 +1,4 @@
+x: integer = 42;
+y: boolean = true;
+c: char = 'a';
+s: string = "hi\n";
